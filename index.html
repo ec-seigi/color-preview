@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>カラー＆マンセル値・日塗工 プレビュー</title>
+<title>カラー＆マンセル値・CMYK・日塗工 プレビュー</title>
 <style>
   :root {
     --bg: #f4f5f7;
@@ -62,7 +62,7 @@
   /* プレビュー画面（文字を重ねない純粋な色表示・タップで全画面） */
   .preview-box {
     width: 100%;
-    height: 96px;
+    height: 90px;
     border-radius: 10px;
     border: 1px solid var(--border);
     transition: background-color 0.1s ease;
@@ -83,8 +83,8 @@
     border-radius: 8px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px 10px;
-    font-size: 0.78rem;
+    gap: 5px 10px;
+    font-size: 0.76rem;
   }
   .info-item {
     display: flex;
@@ -92,8 +92,11 @@
     gap: 1px;
     min-width: 0;
   }
+  .info-item.full-row {
+    grid-column: 1 / -1;
+  }
   .info-label {
-    font-size: 0.68rem;
+    font-size: 0.67rem;
     color: var(--muted);
     font-weight: 600;
   }
@@ -106,7 +109,7 @@
   .jpma-match-row {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
   }
   .jpma-mini-chip {
@@ -269,26 +272,30 @@
     background: var(--btn-active);
   }
 
-  /* RGBスライダー＋ステッパー行 */
-  .rgb-channel {
+  /* RGB / CMYK スライダー＋ステッパー行 */
+  .color-channel {
     display: grid;
     grid-template-columns: 20px 1fr 122px;
     gap: 8px;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 9px;
   }
-  .rgb-channel:last-child {
+  .color-channel:last-child {
     margin-bottom: 0;
   }
-  .rgb-tag {
+  .channel-tag {
     font-weight: 700;
     font-size: 0.9rem;
     text-align: center;
     font-family: monospace;
   }
-  .rgb-tag.r { color: #d63031; }
-  .rgb-tag.g { color: #009432; }
-  .rgb-tag.b { color: #0984e3; }
+  .channel-tag.r { color: #d63031; }
+  .channel-tag.g { color: #009432; }
+  .channel-tag.b { color: #0984e3; }
+  .channel-tag.c { color: #0097a7; }
+  .channel-tag.m { color: #d81b60; }
+  .channel-tag.y { color: #d4a000; }
+  .channel-tag.k { color: #222222; }
 
   input[type="range"] {
     width: 100%;
@@ -300,6 +307,10 @@
   #rSlider { accent-color: #e74c3c; }
   #gSlider { accent-color: #2ecc71; }
   #bSlider { accent-color: #3498db; }
+  #cSlider { accent-color: #00bcd4; }
+  #mSlider { accent-color: #e91e63; }
+  #ySlider { accent-color: #f1c40f; }
+  #kSlider { accent-color: #2f3640; }
 
   /* マンセル入力 */
   .munsell-grid {
@@ -410,12 +421,12 @@
       box-shadow: none;
     }
     .preview-box {
-      height: 136px;
+      height: 124px;
     }
     .info-panel {
       margin-top: 10px;
       padding: 10px 12px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     .controls-pane {
       grid-column: 1;
@@ -438,9 +449,9 @@
     }
     .jpma-grid {
       grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-      height: calc(100vh - 205px);
-      min-height: 460px;
-      max-height: 760px;
+      height: calc(100vh - 190px);
+      min-height: 540px;
+      max-height: 860px;
       overflow-y: auto;
     }
   }
@@ -449,7 +460,7 @@
 <body>
 
 <div class="container">
-  <h1>カラー＆マンセル値・日塗工 プレビュー</h1>
+  <h1>カラー＆マンセル値・CMYK・日塗工 プレビュー</h1>
 
   <div class="main-layout">
     <!-- プレビュー＋分離された情報欄（スマホでは日塗工色表を含め全画面下部までずっと上部固定） -->
@@ -473,10 +484,14 @@
           <span class="info-value" id="infoRgb">rgb(59, 130, 246)</span>
         </div>
         <div class="info-item">
+          <span class="info-label">CMYK (%)</span>
+          <span class="info-value" id="infoCmyk">C76 M47 Y0 K4</span>
+        </div>
+        <div class="info-item">
           <span class="info-label">マンセル近似値</span>
           <span class="info-value" id="infoMunsell">5PB 5.5/12</span>
         </div>
-        <div class="info-item">
+        <div class="info-item full-row">
           <span class="info-label">日塗工番号</span>
           <div class="jpma-match-row">
             <span class="jpma-mini-chip" id="infoJpmaChip"></span>
@@ -506,8 +521,8 @@
       <div class="group">
         <label>10進数 RGB (0 〜 255)</label>
 
-        <div class="rgb-channel">
-          <span class="rgb-tag r">R</span>
+        <div class="color-channel">
+          <span class="channel-tag r">R</span>
           <input type="range" id="rSlider" min="0" max="255" value="59">
           <div class="stepper">
             <button type="button" class="step-btn" data-target="rInput" data-step="-1" aria-label="Rを下げる">▼</button>
@@ -516,8 +531,8 @@
           </div>
         </div>
 
-        <div class="rgb-channel">
-          <span class="rgb-tag g">G</span>
+        <div class="color-channel">
+          <span class="channel-tag g">G</span>
           <input type="range" id="gSlider" min="0" max="255" value="130">
           <div class="stepper">
             <button type="button" class="step-btn" data-target="gInput" data-step="-1" aria-label="Gを下げる">▼</button>
@@ -526,13 +541,58 @@
           </div>
         </div>
 
-        <div class="rgb-channel">
-          <span class="rgb-tag b">B</span>
+        <div class="color-channel">
+          <span class="channel-tag b">B</span>
           <input type="range" id="bSlider" min="0" max="255" value="246">
           <div class="stepper">
             <button type="button" class="step-btn" data-target="bInput" data-step="-1" aria-label="Bを下げる">▼</button>
             <input type="number" id="bInput" min="0" max="255" value="246" inputmode="numeric">
             <button type="button" class="step-btn" data-target="bInput" data-step="1" aria-label="Bを上げる">▲</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CMYK (シアン・マゼンタ・イエロー・ブラック) -->
+      <div class="group">
+        <label>CMYK / シアン・マゼンタ・イエロー・黒 (0 〜 100%)</label>
+
+        <div class="color-channel">
+          <span class="channel-tag c">C</span>
+          <input type="range" id="cSlider" min="0" max="100" value="76">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-target="cInput" data-step="-1" aria-label="シアンを下げる">▼</button>
+            <input type="number" id="cInput" min="0" max="100" value="76" inputmode="numeric">
+            <button type="button" class="step-btn" data-target="cInput" data-step="1" aria-label="シアンを上げる">▲</button>
+          </div>
+        </div>
+
+        <div class="color-channel">
+          <span class="channel-tag m">M</span>
+          <input type="range" id="mSlider" min="0" max="100" value="47">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-target="mInput" data-step="-1" aria-label="マゼンタを下げる">▼</button>
+            <input type="number" id="mInput" min="0" max="100" value="47" inputmode="numeric">
+            <button type="button" class="step-btn" data-target="mInput" data-step="1" aria-label="マゼンタを上げる">▲</button>
+          </div>
+        </div>
+
+        <div class="color-channel">
+          <span class="channel-tag y">Y</span>
+          <input type="range" id="ySlider" min="0" max="100" value="0">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-target="yInput" data-step="-1" aria-label="イエローを下げる">▼</button>
+            <input type="number" id="yInput" min="0" max="100" value="0" inputmode="numeric">
+            <button type="button" class="step-btn" data-target="yInput" data-step="1" aria-label="イエローを上げる">▲</button>
+          </div>
+        </div>
+
+        <div class="color-channel">
+          <span class="channel-tag k">K</span>
+          <input type="range" id="kSlider" min="0" max="100" value="4">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-target="kInput" data-step="-1" aria-label="ブラックを下げる">▼</button>
+            <input type="number" id="kInput" min="0" max="100" value="4" inputmode="numeric">
+            <button type="button" class="step-btn" data-target="kInput" data-step="1" aria-label="ブラックを上げる">▲</button>
           </div>
         </div>
       </div>
@@ -762,6 +822,7 @@
 
   const infoHex = document.getElementById('infoHex');
   const infoRgb = document.getElementById('infoRgb');
+  const infoCmyk = document.getElementById('infoCmyk');
   const infoMunsell = document.getElementById('infoMunsell');
   const infoJpma = document.getElementById('infoJpma');
   const infoJpmaChip = document.getElementById('infoJpmaChip');
@@ -776,6 +837,15 @@
   const rSlider = document.getElementById('rSlider');
   const gSlider = document.getElementById('gSlider');
   const bSlider = document.getElementById('bSlider');
+
+  const cInput = document.getElementById('cInput');
+  const mInput = document.getElementById('mInput');
+  const yInput = document.getElementById('yInput');
+  const kInput = document.getElementById('kInput');
+  const cSlider = document.getElementById('cSlider');
+  const mSlider = document.getElementById('mSlider');
+  const ySlider = document.getElementById('ySlider');
+  const kSlider = document.getElementById('kSlider');
 
   const mHueNum = document.getElementById('mHueNum');
   const mHueLetter = document.getElementById('mHueLetter');
@@ -819,6 +889,32 @@
       return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
     }
     return null;
+  }
+
+  function rgbToCmyk(r, g, b) {
+    const rn = r / 255, gn = g / 255, bn = b / 255;
+    const k = 1 - Math.max(rn, gn, bn);
+    if (k >= 1 - 1e-6) {
+      return { c: 0, m: 0, y: 0, k: 100 };
+    }
+    return {
+      c: Math.round(((1 - rn - k) / (1 - k)) * 100),
+      m: Math.round(((1 - gn - k) / (1 - k)) * 100),
+      y: Math.round(((1 - bn - k) / (1 - k)) * 100),
+      k: Math.round(k * 100)
+    };
+  }
+
+  function cmykToRgb(c, m, y, k) {
+    const cn = clamp(c, 0, 100) / 100;
+    const mn = clamp(m, 0, 100) / 100;
+    const yn = clamp(y, 0, 100) / 100;
+    const kn = clamp(k, 0, 100) / 100;
+    return {
+      r: Math.round(255 * (1 - cn) * (1 - kn)),
+      g: Math.round(255 * (1 - mn) * (1 - kn)),
+      b: Math.round(255 * (1 - yn) * (1 - kn))
+    };
   }
 
   function munsellValueToLstar(v) {
@@ -1049,7 +1145,7 @@
     return { item: best, deltaE: Math.sqrt(bestDist) };
   }
 
-  function updateUI(r, g, b, source, exactJpmaItem = null) {
+  function updateUI(r, g, b, source, exactJpmaItem = null, explicitCmyk = null) {
     r = clamp(Math.round(r), 0, 255);
     g = clamp(Math.round(g), 0, 255);
     b = clamp(Math.round(b), 0, 255);
@@ -1073,6 +1169,20 @@
       bSlider.value = b;
     }
 
+    const cmyk = explicitCmyk || rgbToCmyk(r, g, b);
+    if (source !== 'cmyk-input') {
+      cInput.value = cmyk.c;
+      mInput.value = cmyk.m;
+      yInput.value = cmyk.y;
+      kInput.value = cmyk.k;
+    }
+    if (source !== 'cmyk-slider') {
+      cSlider.value = cmyk.c;
+      mSlider.value = cmyk.m;
+      ySlider.value = cmyk.y;
+      kSlider.value = cmyk.k;
+    }
+
     let munsellDisplay = mTextInput.value;
     if (exactJpmaItem) {
       mHueNum.value = exactJpmaItem.num;
@@ -1093,6 +1203,7 @@
 
     infoHex.textContent = hex;
     infoRgb.textContent = `rgb(${r}, ${g}, ${b})`;
+    infoCmyk.textContent = `C${cmyk.c} M${cmyk.m} Y${cmyk.y} K${cmyk.k}`;
     infoMunsell.textContent = munsellDisplay;
 
     if (exactJpmaItem) {
@@ -1193,6 +1304,33 @@
   [rSlider, gSlider, bSlider].forEach((el) => {
     el.addEventListener('input', () => {
       updateUI(Number(rSlider.value), Number(gSlider.value), Number(bSlider.value), 'rgb-slider');
+    });
+  });
+
+  [cInput, mInput, yInput, kInput].forEach((el) => {
+    el.addEventListener('input', () => {
+      if (cInput.value === '' || mInput.value === '' || yInput.value === '' || kInput.value === '') return;
+      const cmyk = {
+        c: clamp(Math.round(Number(cInput.value)), 0, 100),
+        m: clamp(Math.round(Number(mInput.value)), 0, 100),
+        y: clamp(Math.round(Number(yInput.value)), 0, 100),
+        k: clamp(Math.round(Number(kInput.value)), 0, 100)
+      };
+      const rgb = cmykToRgb(cmyk.c, cmyk.m, cmyk.y, cmyk.k);
+      updateUI(rgb.r, rgb.g, rgb.b, 'cmyk-input', null, cmyk);
+    });
+  });
+
+  [cSlider, mSlider, ySlider, kSlider].forEach((el) => {
+    el.addEventListener('input', () => {
+      const cmyk = {
+        c: Number(cSlider.value),
+        m: Number(mSlider.value),
+        y: Number(ySlider.value),
+        k: Number(kSlider.value)
+      };
+      const rgb = cmykToRgb(cmyk.c, cmyk.m, cmyk.y, cmyk.k);
+      updateUI(rgb.r, rgb.g, rgb.b, 'cmyk-slider', null, cmyk);
     });
   });
 
