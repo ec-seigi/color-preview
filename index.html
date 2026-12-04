@@ -24,9 +24,6 @@
     color: var(--text);
     margin: 0;
     padding: 8px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
     min-height: 100vh;
   }
   .container {
@@ -36,6 +33,7 @@
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
     width: 100%;
     max-width: 540px;
+    margin: 0 auto;
   }
   h1 {
     font-size: 1.05rem;
@@ -48,16 +46,17 @@
     display: block;
   }
 
-  /* モバイル（iPhone等）ではプレビュー＋情報表示を画面上部に固定 */
+  /* モバイル（iPhone等）ではページ全体（日塗工の色表含む）を通じて上部に固定 */
   .preview-sticky {
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 100;
     background: var(--card);
     margin: 0 -12px 14px -12px;
-    padding: 8px 12px 10px 12px;
+    padding: max(8px, env(safe-area-inset-top)) 12px 10px 12px;
     border-bottom: 1px solid var(--border);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
   }
 
   /* プレビュー画面（文字を重ねない純粋な色表示・タップで全画面） */
@@ -92,12 +91,6 @@
     flex-direction: column;
     gap: 1px;
     min-width: 0;
-  }
-  .info-label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
   }
   .info-label {
     font-size: 0.68rem;
@@ -177,7 +170,13 @@
     padding-bottom: 14px;
     border-bottom: 1px solid #eee;
   }
-  .group:last-child {
+  .controls-pane {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eee;
+  }
+  .controls-pane .group:last-child,
+  .chart-pane .group:last-child {
     border-bottom: none;
     margin-bottom: 0;
     padding-bottom: 0;
@@ -380,6 +379,8 @@
   @media (min-width: 900px) {
     body {
       padding: 18px 24px;
+      display: flex;
+      justify-content: center;
       align-items: center;
     }
     .container {
@@ -394,10 +395,14 @@
     .main-layout {
       display: grid;
       grid-template-columns: 430px 1fr;
-      gap: 24px;
+      grid-template-rows: auto 1fr;
+      column-gap: 24px;
+      row-gap: 0;
       align-items: start;
     }
     .preview-sticky {
+      grid-column: 1;
+      grid-row: 1;
       position: static;
       margin: 0 0 16px 0;
       padding: 0;
@@ -412,19 +417,18 @@
       padding: 10px 12px;
       font-size: 0.84rem;
     }
-    .controls-pane .group:last-child {
-      border-bottom: none;
+    .controls-pane {
+      grid-column: 1;
+      grid-row: 2;
       margin-bottom: 0;
       padding-bottom: 0;
+      border-bottom: none;
     }
     .chart-pane {
+      grid-column: 2;
+      grid-row: 1 / span 2;
       border-left: 1px solid #eee;
       padding-left: 24px;
-    }
-    .chart-pane .group {
-      border-bottom: none;
-      margin-bottom: 0;
-      padding-bottom: 0;
     }
     .jpma-controls {
       grid-template-columns: 1.2fr 1fr 1fr;
@@ -448,47 +452,47 @@
   <h1>カラー＆マンセル値・日塗工 プレビュー</h1>
 
   <div class="main-layout">
-    <!-- 左ペイン（PC）/ 上部（スマホ） -->
-    <div class="controls-pane">
-      <!-- プレビュー＋分離された情報欄（スマホでは上部固定） -->
-      <div class="preview-sticky">
-        <div
-          class="preview-box"
-          id="previewBox"
-          role="button"
-          tabindex="0"
-          aria-label="色プレビュー（タップで全画面表示）"
-          style="background-color: #3b82f6;"
-        ></div>
+    <!-- プレビュー＋分離された情報欄（スマホでは日塗工色表を含め全画面下部までずっと上部固定） -->
+    <div class="preview-sticky">
+      <div
+        class="preview-box"
+        id="previewBox"
+        role="button"
+        tabindex="0"
+        aria-label="色プレビュー（タップで全画面表示）"
+        style="background-color: #3b82f6;"
+      ></div>
 
-        <div class="info-panel" id="infoPanel">
-          <div class="info-item">
-            <span class="info-label">16進数 (HEX)</span>
-            <span class="info-value" id="infoHex">#3B82F6</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">10進数 (RGB)</span>
-            <span class="info-value" id="infoRgb">rgb(59, 130, 246)</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">マンセル近似値</span>
-            <span class="info-value" id="infoMunsell">5PB 5.5/12</span>
-          </div>
-          <div class="info-item">
-            <span class="info-label">日塗工番号</span>
-            <div class="jpma-match-row">
-              <span class="jpma-mini-chip" id="infoJpmaChip"></span>
-              <span class="info-value" id="infoJpma">-</span>
-              <button type="button" class="subtle-btn" id="applyNearestBtn">合わせる</button>
-            </div>
-          </div>
-          <div class="info-footer">
-            <span class="preview-hint">※上の色面タップで全画面表示</span>
-            <button type="button" class="subtle-btn" id="fullscreenBtn">全画面</button>
+      <div class="info-panel" id="infoPanel">
+        <div class="info-item">
+          <span class="info-label">16進数 (HEX)</span>
+          <span class="info-value" id="infoHex">#3B82F6</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">10進数 (RGB)</span>
+          <span class="info-value" id="infoRgb">rgb(59, 130, 246)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">マンセル近似値</span>
+          <span class="info-value" id="infoMunsell">5PB 5.5/12</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">日塗工番号</span>
+          <div class="jpma-match-row">
+            <span class="jpma-mini-chip" id="infoJpmaChip"></span>
+            <span class="info-value" id="infoJpma">-</span>
+            <button type="button" class="subtle-btn" id="applyNearestBtn">合わせる</button>
           </div>
         </div>
+        <div class="info-footer">
+          <span class="preview-hint">※上の色面タップで全画面表示</span>
+          <button type="button" class="subtle-btn" id="fullscreenBtn">全画面</button>
+        </div>
       </div>
+    </div>
 
+    <!-- 数値操作エリア（PCは左下／スマホは中段） -->
+    <div class="controls-pane">
       <!-- 16進数 & カラーピッカー -->
       <div class="group">
         <label>16進数 (HEX) / カラーピッカー</label>
@@ -585,7 +589,7 @@
       </div>
     </div>
 
-    <!-- 右ペイン（PC）/ 下部（スマホ） -->
+    <!-- 日塗工色表（PCは右／スマホは下部） -->
     <div class="chart-pane">
       <div class="group">
         <label>日塗工（日本塗料工業会）標準色 色表（全663色）</label>
