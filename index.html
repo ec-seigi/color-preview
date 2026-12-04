@@ -2,66 +2,179 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>カラー＆マンセル値 プレビュー</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>カラー＆マンセル値・日塗工 プレビュー</title>
 <style>
   :root {
     --bg: #f4f5f7;
     --card: #ffffff;
     --text: #222222;
+    --muted: #666666;
     --border: #dcdde1;
     --accent: #2f3640;
+    --btn-bg: #f0f2f5;
+    --btn-active: #dfe4ea;
+  }
+  * {
+    box-sizing: border-box;
   }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Meiryo", sans-serif;
     background-color: var(--bg);
     color: var(--text);
     margin: 0;
-    padding: 20px;
+    padding: 8px;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
     min-height: 100vh;
-    box-sizing: border-box;
   }
   .container {
     background: var(--card);
-    padding: 24px;
-    border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    padding: 12px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
     width: 100%;
-    max-width: 460px;
+    max-width: 540px;
   }
   h1 {
-    font-size: 1.2rem;
-    margin: 0 0 18px 0;
+    font-size: 1.05rem;
+    margin: 0 0 10px 0;
     text-align: center;
     color: var(--accent);
   }
+
+  .main-layout {
+    display: block;
+  }
+
+  /* モバイル（iPhone等）ではプレビュー＋情報表示を画面上部に固定 */
+  .preview-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--card);
+    margin: 0 -12px 14px -12px;
+    padding: 8px 12px 10px 12px;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  /* プレビュー画面（文字を重ねない純粋な色表示・タップで全画面） */
   .preview-box {
     width: 100%;
-    height: 160px;
-    border-radius: 8px;
+    height: 96px;
+    border-radius: 10px;
     border: 1px solid var(--border);
-    margin-bottom: 20px;
+    transition: background-color 0.1s ease;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .preview-box:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* 分離した情報表示領域 */
+  .info-panel {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #f8f9fb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-size: 0.78rem;
+  }
+  .info-item {
     display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding: 10px;
-    box-sizing: border-box;
-    transition: background-color 0.12s ease;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
   }
-  .preview-badge {
-    background: rgba(255, 255, 255, 0.88);
-    color: #111;
-    padding: 4px 10px;
+  .info-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .info-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .info-value {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .jpma-match-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .jpma-mini-chip {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .subtle-btn {
+    font-size: 0.68rem;
+    padding: 2px 7px;
     border-radius: 4px;
-    font-size: 0.8rem;
-    font-family: monospace;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    cursor: pointer;
+    touch-action: manipulation;
+    line-height: 1.3;
   }
+  .subtle-btn:hover {
+    color: var(--accent);
+    border-color: #bbb;
+  }
+  .subtle-btn:active {
+    background: var(--btn-active);
+  }
+  .info-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px dashed #e3e6eb;
+  }
+  .preview-hint {
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  /* 全画面表示オーバーレイ（色のみ・文字なし） */
+  .fullscreen-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .fullscreen-overlay.active {
+    display: block;
+  }
+
   .group {
-    margin-bottom: 16px;
-    padding-bottom: 16px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
     border-bottom: 1px solid #eee;
   }
   .group:last-child {
@@ -71,9 +184,9 @@
   }
   label {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 600;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     color: #444;
   }
   .row {
@@ -81,112 +194,606 @@
     gap: 8px;
     align-items: center;
   }
-  input[type="text"], input[type="number"], select {
+  input[type="text"],
+  input[type="number"],
+  select {
     padding: 8px 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    font-size: 0.95rem;
-    font-family: monospace;
+    font-size: 16px; /* iPhoneフォーカス時自動ズーム防止 */
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     width: 100%;
-    box-sizing: border-box;
+    min-height: 40px;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    text-align: center;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
   input[type="color"] {
     width: 48px;
-    height: 38px;
-    border: none;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
     background: none;
     cursor: pointer;
-    padding: 0;
+    padding: 2px;
     flex-shrink: 0;
   }
-  .rgb-inputs input {
-    text-align: center;
+
+  /* iPhone向けステッパー（上下／増減ボタン） */
+  .stepper {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
   }
-  .munsell-inputs {
+  .stepper input[type="number"] {
+    border: none;
+    border-radius: 0;
+    min-width: 42px;
+    padding: 6px 4px;
+    flex: 1;
+  }
+  .step-btn {
+    width: 36px;
+    min-height: 40px;
+    border: none;
+    background: var(--btn-bg);
+    color: var(--accent);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    flex-shrink: 0;
+  }
+  .step-btn:first-child {
+    border-right: 1px solid var(--border);
+  }
+  .step-btn:last-child {
+    border-left: 1px solid var(--border);
+  }
+  .step-btn:active {
+    background: var(--btn-active);
+  }
+
+  /* RGBスライダー＋ステッパー行 */
+  .rgb-channel {
     display: grid;
-    grid-template-columns: 1fr 1.2fr 1fr 1fr;
-    gap: 6px;
+    grid-template-columns: 20px 1fr 122px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .rgb-channel:last-child {
+    margin-bottom: 0;
+  }
+  .rgb-tag {
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+    font-family: monospace;
+  }
+  .rgb-tag.r { color: #d63031; }
+  .rgb-tag.g { color: #009432; }
+  .rgb-tag.b { color: #0984e3; }
+
+  input[type="range"] {
+    width: 100%;
+    height: 32px;
+    margin: 0;
+    cursor: pointer;
+    touch-action: pan-x;
+  }
+  #rSlider { accent-color: #e74c3c; }
+  #gSlider { accent-color: #2ecc71; }
+  #bSlider { accent-color: #3498db; }
+
+  /* マンセル入力 */
+  .munsell-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .munsell-field-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 3px;
   }
   .hint {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: #777;
-    margin-top: 5px;
+    margin-top: 6px;
+  }
+
+  /* 日塗工 色表セクション */
+  .jpma-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .jpma-controls input[type="text"] {
+    grid-column: 1 / -1;
+  }
+  .jpma-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  /* スマホでは二重スクロールにせずページ全体と一体でスクロール */
+  .jpma-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fafafa;
+  }
+  .jpma-swatch {
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    border-radius: 6px;
+    background: #fff;
+    padding: 3px;
+    cursor: pointer;
+    text-align: center;
+    touch-action: manipulation;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .jpma-swatch:active {
+    transform: scale(0.96);
+  }
+  .jpma-swatch.selected {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+  .jpma-color {
+    width: 100%;
+    height: 36px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .jpma-code {
+    font-size: 0.72rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    margin-top: 3px;
+    color: #222;
+  }
+
+  /* === パソコン用（ワイド画面）: 2カラムで全体を一望 === */
+  @media (min-width: 900px) {
+    body {
+      padding: 18px 24px;
+      align-items: center;
+    }
+    .container {
+      max-width: 1260px;
+      padding: 20px 24px;
+    }
+    h1 {
+      font-size: 1.18rem;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .main-layout {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .preview-sticky {
+      position: static;
+      margin: 0 0 16px 0;
+      padding: 0;
+      border-bottom: none;
+      box-shadow: none;
+    }
+    .preview-box {
+      height: 136px;
+    }
+    .info-panel {
+      margin-top: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .controls-pane .group:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .chart-pane {
+      border-left: 1px solid #eee;
+      padding-left: 24px;
+    }
+    .chart-pane .group {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .jpma-controls {
+      grid-template-columns: 1.2fr 1fr 1fr;
+    }
+    .jpma-controls input[type="text"] {
+      grid-column: auto;
+    }
+    .jpma-grid {
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      height: calc(100vh - 205px);
+      min-height: 460px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
   }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>カラー＆マンセル値 プレビュー</h1>
+  <h1>カラー＆マンセル値・日塗工 プレビュー</h1>
 
-  <div class="preview-box" id="previewBox" style="background-color: #3b82f6;">
-    <span class="preview-badge" id="previewLabel">#3B82F6</span>
-  </div>
+  <div class="main-layout">
+    <!-- 左ペイン（PC）/ 上部（スマホ） -->
+    <div class="controls-pane">
+      <!-- プレビュー＋分離された情報欄（スマホでは上部固定） -->
+      <div class="preview-sticky">
+        <div
+          class="preview-box"
+          id="previewBox"
+          role="button"
+          tabindex="0"
+          aria-label="色プレビュー（タップで全画面表示）"
+          style="background-color: #3b82f6;"
+        ></div>
 
-  <!-- 16進数 & カラーピッカー -->
-  <div class="group">
-    <label>16進数 (HEX) / カラーピッカー</label>
-    <div class="row">
-      <input type="color" id="colorPicker" value="#3b82f6">
-      <input type="text" id="hexInput" value="#3B82F6" maxlength="7" placeholder="#RRGGBB">
-    </div>
-  </div>
+        <div class="info-panel" id="infoPanel">
+          <div class="info-item">
+            <span class="info-label">16進数 (HEX)</span>
+            <span class="info-value" id="infoHex">#3B82F6</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">10進数 (RGB)</span>
+            <span class="info-value" id="infoRgb">rgb(59, 130, 246)</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">マンセル近似値</span>
+            <span class="info-value" id="infoMunsell">5PB 5.5/12</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">日塗工番号</span>
+            <div class="jpma-match-row">
+              <span class="jpma-mini-chip" id="infoJpmaChip"></span>
+              <span class="info-value" id="infoJpma">-</span>
+              <button type="button" class="subtle-btn" id="applyNearestBtn">合わせる</button>
+            </div>
+          </div>
+          <div class="info-footer">
+            <span class="preview-hint">※上の色面タップで全画面表示</span>
+            <button type="button" class="subtle-btn" id="fullscreenBtn">全画面</button>
+          </div>
+        </div>
+      </div>
 
-  <!-- 10進数 RGB -->
-  <div class="group">
-    <label>10進数 RGB (0 〜 255)</label>
-    <div class="row rgb-inputs">
-      <input type="number" id="rInput" min="0" max="255" value="59" placeholder="R">
-      <input type="number" id="gInput" min="0" max="255" value="130" placeholder="G">
-      <input type="number" id="bInput" min="0" max="255" value="246" placeholder="B">
-    </div>
-  </div>
+      <!-- 16進数 & カラーピッカー -->
+      <div class="group">
+        <label>16進数 (HEX) / カラーピッカー</label>
+        <div class="row">
+          <input type="color" id="colorPicker" value="#3b82f6">
+          <input type="text" id="hexInput" value="#3B82F6" maxlength="7" placeholder="#RRGGBB">
+        </div>
+      </div>
 
-  <!-- マンセル値 -->
-  <div class="group">
-    <label>マンセル近似値 (色相 明度/彩度)</label>
-    <div class="munsell-inputs">
-      <input type="number" id="mHueNum" step="0.5" min="0" max="10" value="5" title="色相番号">
-      <select id="mHueLetter" title="色相記号">
-        <option value="R">R (赤)</option>
-        <option value="YR">YR (黄赤)</option>
-        <option value="Y">Y (黄)</option>
-        <option value="GY">GY (黄緑)</option>
-        <option value="G">G (緑)</option>
-        <option value="BG">BG (青緑)</option>
-        <option value="B">B (青)</option>
-        <option value="PB" selected>PB (青紫)</option>
-        <option value="P">P (紫)</option>
-        <option value="RP">RP (赤紫)</option>
-        <option value="N">N (無彩色)</option>
-      </select>
-      <input type="number" id="mVal" step="0.5" min="0" max="10" value="5.5" placeholder="明度" title="明度(V)">
-      <input type="number" id="mChr" step="0.5" min="0" max="20" value="12" placeholder="彩度" title="彩度(C)">
+      <!-- 10進数 RGB (スライダー + 上下増減ボタン) -->
+      <div class="group">
+        <label>10進数 RGB (0 〜 255)</label>
+
+        <div class="rgb-channel">
+          <span class="rgb-tag r">R</span>
+          <input type="range" id="rSlider" min="0" max="255" value="59">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-target="rInput" data-step="-1" aria-label="Rを下げる">▼</button>
+            <input type="number" id="rInput" min="0" max="255" value="59" inputmode="numeric">
+            <button type="button" class="step-btn" data-target="rInput" data-step="1" aria-label="Rを上げる">▲</button>
+          </div>
+        </div>
+
+        <div class="rgb-channel">
+          <span class="rgb-tag g">G</span>
+          <input type="range" id="gSlider" min="0" max="255" value="130">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-target="gInput" data-step="-1" aria-label="Gを下げる">▼</button>
+            <input type="number" id="gInput" min="0" max="255" value="130" inputmode="numeric">
+            <button type="button" class="step-btn" data-target="gInput" data-step="1" aria-label="Gを上げる">▲</button>
+          </div>
+        </div>
+
+        <div class="rgb-channel">
+          <span class="rgb-tag b">B</span>
+          <input type="range" id="bSlider" min="0" max="255" value="246">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-target="bInput" data-step="-1" aria-label="Bを下げる">▼</button>
+            <input type="number" id="bInput" min="0" max="255" value="246" inputmode="numeric">
+            <button type="button" class="step-btn" data-target="bInput" data-step="1" aria-label="Bを上げる">▲</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- マンセル値 -->
+      <div class="group">
+        <label>マンセル値 (色相 明度/彩度)</label>
+        <div class="munsell-grid">
+          <div>
+            <div class="munsell-field-label">色相番号 (0〜10)</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="mHueNum" data-step="-0.5" aria-label="色相番号を下げる">▼</button>
+              <input type="number" id="mHueNum" step="0.5" min="0" max="10" value="5" inputmode="decimal">
+              <button type="button" class="step-btn" data-target="mHueNum" data-step="0.5" aria-label="色相番号を上げる">▲</button>
+            </div>
+          </div>
+          <div>
+            <div class="munsell-field-label">色相記号</div>
+            <select id="mHueLetter">
+              <option value="R">R (赤)</option>
+              <option value="YR">YR (黄赤)</option>
+              <option value="Y">Y (黄)</option>
+              <option value="GY">GY (黄緑)</option>
+              <option value="G">G (緑)</option>
+              <option value="BG">BG (青緑)</option>
+              <option value="B">B (青)</option>
+              <option value="PB" selected>PB (青紫)</option>
+              <option value="P">P (紫)</option>
+              <option value="RP">RP (赤紫)</option>
+              <option value="N">N (無彩色)</option>
+            </select>
+          </div>
+          <div>
+            <div class="munsell-field-label">明度 V (0〜10)</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="mVal" data-step="-0.5" aria-label="明度を下げる">▼</button>
+              <input type="number" id="mVal" step="0.5" min="0" max="10" value="5.5" inputmode="decimal">
+              <button type="button" class="step-btn" data-target="mVal" data-step="0.5" aria-label="明度を上げる">▲</button>
+            </div>
+          </div>
+          <div>
+            <div class="munsell-field-label">彩度 C (0〜20)</div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="mChr" data-step="-0.5" aria-label="彩度を下げる">▼</button>
+              <input type="number" id="mChr" step="0.5" min="0" max="20" value="12" inputmode="decimal">
+              <button type="button" class="step-btn" data-target="mChr" data-step="0.5" aria-label="彩度を上げる">▲</button>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="margin-top: 8px;">
+          <input type="text" id="mTextInput" value="5PB 5.5/12" placeholder="例: 5R 4/14, 10YR 7/4, N 5">
+        </div>
+        <div class="hint">※上の欄で選ぶか、下の欄に直接入力（例: 2.5Y 8/10、N5）</div>
+      </div>
     </div>
-    <div class="row" style="margin-top: 8px;">
-      <input type="text" id="mTextInput" value="5PB 5.5/12" placeholder="例: 5R 4/14, 10YR 7/4, N 5">
+
+    <!-- 右ペイン（PC）/ 下部（スマホ） -->
+    <div class="chart-pane">
+      <div class="group">
+        <label>日塗工（日本塗料工業会）標準色 色表（全663色）</label>
+        <div class="jpma-controls">
+          <input type="text" id="jpmaSearch" placeholder="番号検索 (例: 15-80, N-95)">
+          <select id="jpmaPageFilter">
+            <option value="ALL">全ページ (P1〜P11)</option>
+            <option value="1">P1 (N / 02〜07)</option>
+            <option value="2">P2 (07〜15)</option>
+            <option value="3">P3 (15〜19)</option>
+            <option value="4">P4 (19〜22)</option>
+            <option value="5">P5 (22〜27)</option>
+            <option value="6">P6 (27〜39)</option>
+            <option value="7">P7 (39〜55)</option>
+            <option value="8">P8 (55〜72)</option>
+            <option value="9">P9 (75〜89)</option>
+            <option value="10">P10 (高彩度・95〜55)</option>
+            <option value="11">P11 (高彩度・59〜95)</option>
+          </select>
+          <select id="jpmaHueFilter">
+            <option value="ALL">全色相</option>
+            <option value="N">N (無彩色)</option>
+            <option value="R">R (00〜09)</option>
+            <option value="YR">YR (10〜19)</option>
+            <option value="Y">Y (20〜29)</option>
+            <option value="GY">GY (30〜39)</option>
+            <option value="G">G (40〜49)</option>
+            <option value="BG">BG (50〜59)</option>
+            <option value="B">B (60〜69)</option>
+            <option value="PB">PB (70〜79)</option>
+            <option value="P">P (80〜89)</option>
+            <option value="RP">RP (90〜99)</option>
+          </select>
+        </div>
+        <div class="jpma-count" id="jpmaCount">表示中: 663色</div>
+        <div class="jpma-grid" id="jpmaGrid"></div>
+      </div>
     </div>
-    <div class="hint">※上の欄で選ぶか、下の欄に直接入力（例: 2.5Y 8/10、N5）</div>
   </div>
 </div>
 
+<!-- 全画面表示用オーバーレイ（色のみ・文字なし） -->
+<div class="fullscreen-overlay" id="fullscreenOverlay" title="タップで閉じる"></div>
+
 <script>
+  // === 添付PDF 全11ページの日塗工色表データ（ページ順・列順） ===
+  const JPMA_PAGES = [
+    // Page 1 (64)
+    [
+      'N-95','N-93','N-90','N-87','N-85','N-82','N-80','N-77',
+      'N-75','N-72','N-70','N-67','N-65','N-60','N-55','N-50',
+      'N-45','N-40','N-35','N-30','N-25','N-20','N-15','N-10',
+      '02-80H','02-80L','02-70T','02-60H','05-60F','05-60D','05-50D','05-40D',
+      '05-90A','05-85A','05-80A','05-75A','05-70A','05-60B','05-50B','05-40B',
+      '05-92B','05-90B','05-85B','05-80B','05-75B','05-70B','05-30B','05-20B',
+      '05-90D','05-80L','05-60L','05-80D','05-70D','05-50F','05-40F','05-30D',
+      '05-70L','07-70L','07-60T','07-50L','07-40P','07-30L','07-30F','07-20H'
+    ],
+    // Page 2 (64)
+    [
+      '07-80H','07-70F','07-60H','09-60H','09-50F','09-40H','09-30H','09-20D',
+      '09-90D','09-80D','09-70D','09-60D','09-60B','09-30F','09-30D','09-20B',
+      '09-80F','09-70H','09-70T','09-60L','09-50L','09-50T','09-40L','09-30L',
+      '12-90D','12-80F','12-80H','12-70L','12-70T','12-50L','12-50H','12-30H',
+      '15-90A','15-85A','15-80A','15-75A','15-70A','15-65A','15-50B','15-40B',
+      '15-92B','15-90B','15-85B','15-80B','15-75B','15-70B','15-65B','15-60B',
+      '15-90D','15-80D','15-70D','15-60D','15-50D','15-40D','15-30F','15-30D',
+      '15-80F','15-70H','15-60F','15-50F','15-40P','15-40H','15-30B','15-20B'
+    ],
+    // Page 3 (64)
+    [
+      '15-80L','17-70P','17-70L','17-60H','17-50P','17-50L','17-40H','17-30F',
+      '17-90A','17-80A','17-70B','17-60B','17-60C','17-60D','17-50D','17-40D',
+      '17-90B','17-80B','17-80C','17-70C','17-70H','17-70F','17-60F','17-50F',
+      '17-90D','17-80H','17-80F','17-80D','17-70D','19-60H','19-50H','19-40H',
+      '19-90A','19-85A','19-80A','19-75A','19-70A','19-65A','19-60A','19-50A',
+      '19-92B','19-90B','19-85B','19-80B','19-75B','19-70B','19-65B','19-60B',
+      '19-90C','19-85C','19-80C','19-75C','19-70C','19-60C','19-50B','19-40B',
+      '19-90D','19-85D','19-80D','19-75D','19-70D','19-65D','19-60D','19-50D'
+    ],
+    // Page 4 (64)
+    [
+      '19-90F','19-85F','19-80F','19-70F','19-60F','19-40F','19-40D','19-30D',
+      '19-75L','19-70L','19-60T','19-40L','19-50F','19-30B','19-30A','19-20B',
+      '19-85L','22-65B','19-70H','19-65C','19-80L','21-85L','21-40H','21-50D',
+      '21-60D','21-70D','21-75B','21-80B','21-85B','21-90B','21-60F','21-60H',
+      '21-70H','21-70F','21-75D','21-80D','21-80F','22-80L','22-70L','22-70H',
+      '22-50P','22-50H','22-50F','22-90A','22-85A','22-80A','22-75A','22-70A',
+      '22-65A','22-50B','22-30B','22-90B','22-85B','22-80B','22-75B','22-70B',
+      '22-60B','22-40B','22-30D','22-90C','22-87C','22-85C','22-80C','22-75C'
+    ],
+    // Page 5 (64) ※6行1列は標準色配列に基づき22-80Dを収録
+    [
+      '22-70C','22-65C','22-60C','22-90D','22-85D','22-80D','22-75D','22-70D',
+      '22-60D','22-50D','22-40D','22-90H','22-85H','22-85F','22-80H','22-80F',
+      '22-75F','25-40H','25-40D','25-90A','25-85A','25-80A','25-75A','25-70A',
+      '25-65A','25-60A','25-50A','25-92B','25-90B','25-85B','25-80B','25-75B',
+      '25-70B','25-65B','25-60B','25-90C','25-90D','25-85F','25-85D','25-80D',
+      '25-75C','25-70C','25-50D','25-85C','25-80C','25-70D','25-60D','25-50B',
+      '25-40B','25-30B','25-20B','25-90H','25-80P','25-85V','25-80H','25-70T',
+      '25-70L','25-60P','27-85H','27-60L','27-90B','27-85B','27-80B','27-70D'
+    ],
+    // Page 6 (64)
+    [
+      '27-60D','27-50D','27-50H','27-30B','27-90F','27-80V','27-90P','29-90H',
+      '29-85P','29-80H','29-70T','29-60H','29-40H','29-92B','29-90B','29-85B',
+      '29-80B','29-70B','29-60D','32-80D','32-50L','35-70G','32-90D','32-80P',
+      '35-80T','35-80H','35-70H','35-50H','35-50D','35-40D','35-90A','35-85A',
+      '35-80A','35-70A','35-65A','35-60B','35-40B','35-30D','35-92B','35-90B',
+      '35-85B','35-80B','35-70B','35-50B','35-30B','35-20B','35-90D','35-80D',
+      '35-70D','35-60D','37-80D','37-60D','37-50H','37-50L','37-90D','37-80L',
+      '39-80H','39-70H','39-60L','39-50H','39-40L','39-40P','39-80B','39-60D'
+    ],
+    // Page 7 (64)
+    [
+      '39-80D','42-80D','42-70D','42-70H','42-50L','42-40P','42-30H','42-30L',
+      '45-90A','45-85A','45-80A','45-70A','45-60B','45-50B','45-40B','45-30B',
+      '45-90B','45-85B','45-80B','45-70B','45-50D','45-40D','45-30D','45-20B',
+      '45-90D','45-80D','45-70D','45-60D','45-55T','45-50H','45-40P','45-30L',
+      '45-20D','45-80H','45-70P','45-70H','45-60L','45-60H','45-70F','49-60P',
+      '49-40T','49-20H','49-70H','52-60H','52-60L','52-50L','52-40L','55-70H',
+      '55-50H','55-30L','55-90A','55-85A','55-80A','55-70A','55-60B','55-50B',
+      '55-40B','55-30B','55-90B','55-85B','55-80B','55-70B','55-60D','55-50D'
+    ],
+    // Page 8 (64)
+    [
+      '55-40D','55-30D','55-90D','55-80H','55-80D','55-70D','55-70F','57-70D',
+      '57-60C','59-40P','59-30H','59-80D','59-70F','59-70L','59-60H','62-60H',
+      '62-60L','65-40H','65-30D','65-20H','65-20L','65-90A','65-85A','65-80A',
+      '65-70A','65-60A','65-50A','65-30B','65-20B','65-90B','65-85B','65-80B',
+      '65-70B','65-60B','65-50B','65-40B','65-40D','65-90D','65-80D','65-70D',
+      '65-70H','65-70L','65-60P','65-60D','65-50D','65-80H','67-80H','67-70L',
+      '69-70P','69-70L','69-60L','69-50D','69-40D','69-80D','69-80H','69-70F',
+      '72-80D','72-70D','72-60D','72-50L','72-50P','72-30H','72-80H','72-60H'
+    ],
+    // Page 9 (64)
+    [
+      '75-70L','75-60P','75-50H','75-40L','75-20L','75-20D','75-90A','75-85A',
+      '75-80A','75-75A','75-70A','75-50B','75-40B','75-30B','75-90B','75-85B',
+      '75-80B','75-70B','75-60B','75-50C','75-40D','75-30D','75-90D','75-80H',
+      '75-80D','75-70D','75-60D','75-50D','75-70F','76-50L','76-40P','76-80H',
+      '76-70L','77-70H','77-60P','77-50L','82-70H','82-50H','85-50P','85-90A',
+      '85-85A','85-80A','85-60B','85-50B','85-40B','85-30B','85-20D','85-90B',
+      '85-85B','85-80B','85-70B','85-60D','85-50D','85-40D','85-30D','85-90D',
+      '85-80D','85-70D','85-80H','85-70L','85-70H','85-60H','85-40L','89-70H'
+    ],
+    // Page 10 (64)
+    [
+      '95-80L','95-70L','95-60P','95-70H','95-50H','95-30H','89-30H','95-90A',
+      '95-85A','95-80A','95-70A','95-60B','95-50B','95-40B','95-30B','95-90B',
+      '95-85B','95-80B','95-70B','95-50D','95-40D','95-30D','95-20D','95-90D',
+      '95-80D','95-70D','95-60D','99-70H','99-30P','05-50V','05-40V','05-40X',
+      '05-30T','07-40X','07-40V','08-50V','09-50X','12-50V','12-60X','15-60V',
+      '15-65X','15-70V','17-70X','19-70V','19-75X','21-75X','22-70V','22-80X',
+      '22-80V','25-80W','27-85V','29-80V','32-70T','35-70V','35-60T','37-60T',
+      '39-60V','42-50T','45-50T','46-60T','47-60T','52-50P','55-50P','55-70P'
+    ],
+    // Page 11 (23)
+    [
+      '59-60P','65-40P','69-30P','69-40T','69-50T','72-40T','75-30P','75-40T',
+      '76-50T','77-50T','77-40V','77-30T','79-40T','85-30P','85-40T','89-40T',
+      '92-40V','95-40V','95-50P','99-60T','99-50X','99-40V','95-50V'
+    ]
+  ];
+
+  // === DOM要素 ===
   const previewBox = document.getElementById('previewBox');
-  const previewLabel = document.getElementById('previewLabel');
+  const fullscreenOverlay = document.getElementById('fullscreenOverlay');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+  const infoHex = document.getElementById('infoHex');
+  const infoRgb = document.getElementById('infoRgb');
+  const infoMunsell = document.getElementById('infoMunsell');
+  const infoJpma = document.getElementById('infoJpma');
+  const infoJpmaChip = document.getElementById('infoJpmaChip');
+  const applyNearestBtn = document.getElementById('applyNearestBtn');
+
   const colorPicker = document.getElementById('colorPicker');
   const hexInput = document.getElementById('hexInput');
+
   const rInput = document.getElementById('rInput');
   const gInput = document.getElementById('gInput');
   const bInput = document.getElementById('bInput');
-  
+  const rSlider = document.getElementById('rSlider');
+  const gSlider = document.getElementById('gSlider');
+  const bSlider = document.getElementById('bSlider');
+
   const mHueNum = document.getElementById('mHueNum');
   const mHueLetter = document.getElementById('mHueLetter');
   const mVal = document.getElementById('mVal');
   const mChr = document.getElementById('mChr');
   const mTextInput = document.getElementById('mTextInput');
 
+  const jpmaSearch = document.getElementById('jpmaSearch');
+  const jpmaPageFilter = document.getElementById('jpmaPageFilter');
+  const jpmaHueFilter = document.getElementById('jpmaHueFilter');
+  const jpmaCount = document.getElementById('jpmaCount');
+  const jpmaGrid = document.getElementById('jpmaGrid');
+
+  // === 色彩変換ロジック (ASTM D1535 / CIELABベース) ===
   const HUE_ORDER = ['R', 'YR', 'Y', 'GY', 'G', 'BG', 'B', 'PB', 'P', 'RP'];
-  const HUE_ANGLES = [0, 32, 58, 95, 140, 178, 205, 235, 275, 325];
+  const PRINCIPAL_LAB_ANGLES = [24, 54, 92, 122, 158, 190, 232, 274, 304, 342];
+  const CHROMA_SCALE = 5.1;
+
+  const CHROMA_CODE_MAP = {
+    A: 0.5, B: 1, C: 1.5, D: 2, F: 3, G: 3.5,
+    H: 4, J: 5, L: 6, P: 8, T: 10, V: 12, W: 13, X: 14
+  };
 
   function clamp(v, min, max) {
     return Math.min(Math.max(v, min), max);
@@ -210,107 +817,358 @@
     return null;
   }
 
-  function rgbToMunsell(r, g, b) {
-    const rn = r / 255, gn = g / 255, bn = b / 255;
-    const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
-    const d = max - min;
-    
-    const lum = 0.2126 * Math.pow(rn, 2.2) + 0.7152 * Math.pow(gn, 2.2) + 0.0722 * Math.pow(bn, 2.2);
-    const val = Math.round(Math.pow(lum, 1 / 2.2) * 100) / 10;
+  function munsellValueToLstar(v) {
+    v = clamp(v, 0, 10);
+    const Y = clamp(
+      1.1914 * v - 0.22533 * v * v + 0.23352 * v * v * v - 0.020484 * Math.pow(v, 4) + 0.00081939 * Math.pow(v, 5),
+      0, 100
+    ) / 100;
+    return Y > 0.008856 ? 116 * Math.cbrt(Y) - 16 : 903.3 * Y;
+  }
 
-    if (d < 0.02) {
-      return { num: 0, letter: 'N', val: val, chr: 0, text: `N ${val}` };
+  function lstarToMunsellValue(L) {
+    let lo = 0, hi = 10;
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) * 0.5;
+      if (munsellValueToLstar(mid) < L) lo = mid;
+      else hi = mid;
     }
+    return (lo + hi) * 0.5;
+  }
 
-    let h = 0;
-    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
-    else if (max === gn) h = ((bn - rn) / d + 2) * 60;
-    else h = ((rn - gn) / d + 4) * 60;
+  function munsellHueToLabAngle(hue100) {
+    const h = ((hue100 % 100) + 100) % 100;
+    const shifted = ((h - 5) % 100 + 100) % 100;
+    const idx = Math.floor(shifted / 10);
+    const frac = (shifted - idx * 10) / 10;
+    const a1 = PRINCIPAL_LAB_ANGLES[idx];
+    let a2 = PRINCIPAL_LAB_ANGLES[(idx + 1) % 10];
+    if (a2 < a1) a2 += 360;
+    return (a1 + (a2 - a1) * frac) % 360;
+  }
 
+  function labAngleToMunsellHue(deg) {
+    const d = ((deg % 360) + 360) % 360;
     for (let i = 0; i < 10; i++) {
-      let a1 = HUE_ANGLES[i];
-      let a2 = HUE_ANGLES[(i + 1) % 10];
+      const a1 = PRINCIPAL_LAB_ANGLES[i];
+      let a2 = PRINCIPAL_LAB_ANGLES[(i + 1) % 10];
       if (a2 < a1) a2 += 360;
-      let hc = h < a1 ? h + 360 : h;
-      if (hc >= a1 && hc < a2) {
-        const ratio = (hc - a1) / (a2 - a1);
-        let num = Math.round((ratio * 10) * 2) / 2;
-        let letter = HUE_ORDER[i];
-        if (num === 0) { num = 10; letter = HUE_ORDER[(i + 9) % 10]; }
-        
-        const s = max === 0 ? 0 : d / max;
-        const chr = Math.round((s * 14 * (1 - Math.abs(val - 5) * 0.06)) * 2) / 2;
-        const finalChr = Math.max(0.5, chr);
-        return { num, letter, val, chr: finalChr, text: `${num}${letter} ${val}/${finalChr}` };
+      const dc = d < a1 ? d + 360 : d;
+      if (dc >= a1 && dc < a2) {
+        const frac = (dc - a1) / (a2 - a1);
+        return (5 + i * 10 + frac * 10) % 100;
       }
     }
-    return { num: 5, letter: 'R', val: val, chr: 2, text: `5R ${val}/2` };
+    return 5;
+  }
+
+  function labToLinearSrgb(L, a, b) {
+    const fy = (L + 16) / 116;
+    const fx = a / 500 + fy;
+    const fz = fy - b / 200;
+    const xr = fx * fx * fx > 0.008856 ? fx * fx * fx : (fx - 16 / 116) / 7.787;
+    const yr = L > 8 ? Math.pow((L + 16) / 116, 3) : L / 903.3;
+    const zr = fz * fz * fz > 0.008856 ? fz * fz * fz : (fz - 16 / 116) / 7.787;
+
+    const X = xr * 0.95047;
+    const Y = yr * 1.00000;
+    const Z = zr * 1.08883;
+
+    return [
+      3.2404542 * X - 1.5371385 * Y - 0.4985314 * Z,
+      -0.9692660 * X + 1.8760108 * Y + 0.0415560 * Z,
+      0.0556434 * X - 0.2040259 * Y + 1.0572252 * Z
+    ];
+  }
+
+  function linearToSrgbByte(c) {
+    const v = clamp(c, 0, 1);
+    const gamma = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    return clamp(Math.round(gamma * 255), 0, 255);
+  }
+
+  function srgbToLab(r, g, b) {
+    const toLin = (v) => {
+      const n = v / 255;
+      return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+    };
+    const rl = toLin(r), gl = toLin(g), bl = toLin(b);
+    const X = (0.4124564 * rl + 0.3575761 * gl + 0.1804375 * bl) / 0.95047;
+    const Y = (0.2126729 * rl + 0.7151522 * gl + 0.0721750 * bl) / 1.00000;
+    const Z = (0.0193339 * rl + 0.1191920 * gl + 0.9503041 * bl) / 1.08883;
+    const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const fx = f(X), fy = f(Y), fz = f(Z);
+    return {
+      L: 116 * fy - 16,
+      a: 500 * (fx - fy),
+      b: 200 * (fy - fz)
+    };
   }
 
   function munsellToRgb(num, letter, val, chr) {
     val = clamp(val, 0, 10);
+    const L = munsellValueToLstar(val);
+
     if (letter === 'N' || chr <= 0) {
-      const gray = Math.round((val / 10) * 255);
-      return { r: gray, g: gray, b: gray };
+      const [rl, gl, bl] = labToLinearSrgb(L, 0, 0);
+      return {
+        r: linearToSrgbByte(rl),
+        g: linearToSrgbByte(gl),
+        b: linearToSrgbByte(bl)
+      };
     }
+
     const idx = HUE_ORDER.indexOf(letter);
     if (idx === -1) return { r: 128, g: 128, b: 128 };
 
-    const a1 = HUE_ANGLES[idx];
-    const a2 = HUE_ANGLES[(idx + 1) % 10];
-    const diff = a2 >= a1 ? a2 - a1 : (a2 + 360 - a1);
-    const h = (a1 + diff * (clamp(num, 0, 10) / 10)) % 360;
+    const hue100 = idx * 10 + clamp(num, 0, 10);
+    const hRad = (munsellHueToLabAngle(hue100) * Math.PI) / 180;
+    const targetC = Math.max(0, chr) * CHROMA_SCALE;
 
-    const l = clamp(val / 10, 0.02, 0.98);
-    const s = clamp(chr / 15, 0, 1);
+    let a = targetC * Math.cos(hRad);
+    let b = targetC * Math.sin(hRad);
+    let rgbLin = labToLinearSrgb(L, a, b);
 
-    const c = (1 - Math.abs(2 * l - 1)) * s;
-    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-    const m = l - c / 2;
-    let r1 = 0, g1 = 0, b1 = 0;
-
-    if (h < 60) { r1 = c; g1 = x; }
-    else if (h < 120) { r1 = x; g1 = c; }
-    else if (h < 180) { g1 = c; b1 = x; }
-    else if (h < 240) { g1 = x; b1 = c; }
-    else if (h < 300) { r1 = x; b1 = c; }
-    else { r1 = c; b1 = x; }
+    const inGamut = (arr) => arr[0] >= -0.001 && arr[0] <= 1.001 && arr[1] >= -0.001 && arr[1] <= 1.001 && arr[2] >= -0.001 && arr[2] <= 1.001;
+    if (!inGamut(rgbLin)) {
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) * 0.5;
+        const test = labToLinearSrgb(L, a * mid, b * mid);
+        if (inGamut(test)) lo = mid;
+        else hi = mid;
+      }
+      rgbLin = labToLinearSrgb(L, a * lo, b * lo);
+    }
 
     return {
-      r: Math.round((r1 + m) * 255),
-      g: Math.round((g1 + m) * 255),
-      b: Math.round((b1 + m) * 255)
+      r: linearToSrgbByte(rgbLin[0]),
+      g: linearToSrgbByte(rgbLin[1]),
+      b: linearToSrgbByte(rgbLin[2])
     };
   }
 
-  function updateUI(r, g, b, source) {
+  function rgbToMunsell(r, g, b) {
+    const lab = srgbToLab(r, g, b);
+    const val = Math.round(lstarToMunsellValue(lab.L) * 10) / 10;
+    const Cab = Math.hypot(lab.a, lab.b);
+
+    if (Cab < 1.6) {
+      return { num: 0, letter: 'N', val, chr: 0, text: `N ${val}` };
+    }
+
+    const angle = (Math.atan2(lab.b, lab.a) * 180) / Math.PI;
+    const hue100 = labAngleToMunsellHue(angle);
+    let idx = Math.floor(hue100 / 10) % 10;
+    let num = Math.round((hue100 - idx * 10) * 2) / 2;
+    if (num === 0) {
+      num = 10;
+      idx = (idx + 9) % 10;
+    }
+    const letter = HUE_ORDER[idx];
+    const chr = Math.max(0.5, Math.round((Cab / CHROMA_SCALE) * 2) / 2);
+    return { num, letter, val, chr, text: `${num}${letter} ${val}/${chr}` };
+  }
+
+  // === 日塗工コード -> マンセル・RGB・Lab 生成 ===
+  function parseJpmaCode(code) {
+    if (code.startsWith('N-')) {
+      const val = parseInt(code.slice(2), 10) / 10;
+      return {
+        hueGroup: 'N',
+        num: 0,
+        letter: 'N',
+        val,
+        chr: 0,
+        munsellText: `N ${val}`
+      };
+    }
+    const [hhStr, vcStr] = code.split('-');
+    const hh = parseInt(hhStr, 10);
+    const tens = Math.floor(hh / 10);
+    const ones = hh % 10;
+    const letter = HUE_ORDER[tens];
+    const num = ones === 2 ? 2.5 : ones === 7 ? 7.5 : ones;
+    const val = parseInt(vcStr.slice(0, 2), 10) / 10;
+    const chrLetter = vcStr.slice(2);
+    const chr = CHROMA_CODE_MAP[chrLetter] ?? 2;
+    return {
+      hueGroup: letter,
+      num,
+      letter,
+      val,
+      chr,
+      munsellText: `${num}${letter} ${val}/${chr}`
+    };
+  }
+
+  const JPMA_COLORS = [];
+  JPMA_PAGES.forEach((codes, pageIdx) => {
+    codes.forEach((code) => {
+      const m = parseJpmaCode(code);
+      const rgb = munsellToRgb(m.num, m.letter, m.val, m.chr);
+      const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+      const lab = srgbToLab(rgb.r, rgb.g, rgb.b);
+      JPMA_COLORS.push({
+        code,
+        page: pageIdx + 1,
+        ...m,
+        r: rgb.r,
+        g: rgb.g,
+        b: rgb.b,
+        hex,
+        lab
+      });
+    });
+  });
+
+  // === 状態管理 ===
+  let currentHex = '#3B82F6';
+  let selectedJpmaCode = null;
+  let nearestJpmaItem = null;
+
+  function findNearestJpma(r, g, b) {
+    const lab = srgbToLab(r, g, b);
+    let best = JPMA_COLORS[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < JPMA_COLORS.length; i++) {
+      const item = JPMA_COLORS[i];
+      const dL = lab.L - item.lab.L;
+      const da = lab.a - item.lab.a;
+      const db = lab.b - item.lab.b;
+      const dist = dL * dL + da * da + db * db;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = item;
+      }
+    }
+    return { item: best, deltaE: Math.sqrt(bestDist) };
+  }
+
+  function updateUI(r, g, b, source, exactJpmaItem = null) {
     r = clamp(Math.round(r), 0, 255);
     g = clamp(Math.round(g), 0, 255);
     b = clamp(Math.round(b), 0, 255);
     const hex = rgbToHex(r, g, b);
+    currentHex = hex;
 
     previewBox.style.backgroundColor = hex;
-    
+    fullscreenOverlay.style.backgroundColor = hex;
+
     if (source !== 'hex') hexInput.value = hex;
     if (source !== 'picker') colorPicker.value = hex;
-    if (source !== 'rgb') {
+
+    if (source !== 'rgb-input') {
       rInput.value = r;
       gInput.value = g;
       bInput.value = b;
     }
-    if (source !== 'munsell') {
+    if (source !== 'rgb-slider') {
+      rSlider.value = r;
+      gSlider.value = g;
+      bSlider.value = b;
+    }
+
+    let munsellDisplay = mTextInput.value;
+    if (exactJpmaItem) {
+      mHueNum.value = exactJpmaItem.num;
+      mHueLetter.value = exactJpmaItem.letter;
+      mVal.value = exactJpmaItem.val;
+      mChr.value = exactJpmaItem.chr;
+      mTextInput.value = exactJpmaItem.munsellText;
+      munsellDisplay = exactJpmaItem.munsellText;
+    } else if (source !== 'munsell') {
       const m = rgbToMunsell(r, g, b);
       mHueNum.value = m.num;
       mHueLetter.value = m.letter;
       mVal.value = m.val;
       mChr.value = m.chr;
       mTextInput.value = m.text;
-      previewLabel.textContent = `${hex} | rgb(${r}, ${g}, ${b}) | ${m.text}`;
+      munsellDisplay = m.text;
+    }
+
+    infoHex.textContent = hex;
+    infoRgb.textContent = `rgb(${r}, ${g}, ${b})`;
+    infoMunsell.textContent = munsellDisplay;
+
+    if (exactJpmaItem) {
+      selectedJpmaCode = exactJpmaItem.code;
+      nearestJpmaItem = exactJpmaItem;
+      infoJpmaChip.style.backgroundColor = exactJpmaItem.hex;
+      infoJpma.textContent = `${exactJpmaItem.code} (P${exactJpmaItem.page})`;
+      applyNearestBtn.style.display = 'none';
     } else {
-      previewLabel.textContent = `${hex} | rgb(${r}, ${g}, ${b}) | ${mTextInput.value}`;
+      selectedJpmaCode = null;
+      const { item, deltaE } = findNearestJpma(r, g, b);
+      nearestJpmaItem = item;
+      infoJpmaChip.style.backgroundColor = item.hex;
+      if (deltaE < 0.8) {
+        infoJpma.textContent = `${item.code} (P${item.page})`;
+        applyNearestBtn.style.display = 'none';
+      } else {
+        infoJpma.textContent = `近似 ${item.code} (P${item.page})`;
+        applyNearestBtn.style.display = 'inline-block';
+      }
+    }
+
+    highlightSelectedSwatch();
+  }
+
+  function selectJpmaColor(item) {
+    updateUI(item.r, item.g, item.b, 'jpma', item);
+  }
+
+  // === 色表グリッド描画 ===
+  function renderJpmaGrid() {
+    const q = jpmaSearch.value.trim().toUpperCase();
+    const pageVal = jpmaPageFilter.value;
+    const hueVal = jpmaHueFilter.value;
+
+    const filtered = JPMA_COLORS.filter((item) => {
+      if (pageVal !== 'ALL' && String(item.page) !== pageVal) return false;
+      if (hueVal !== 'ALL' && item.hueGroup !== hueVal) return false;
+      if (q && !item.code.includes(q) && !item.munsellText.toUpperCase().includes(q)) return false;
+      return true;
+    });
+
+    jpmaCount.textContent = `表示中: ${filtered.length}色 / 全${JPMA_COLORS.length}色`;
+
+    const frag = document.createDocumentFragment();
+    filtered.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'jpma-swatch' + (selectedJpmaCode === item.code ? ' selected' : '');
+      btn.dataset.code = item.code;
+      btn.title = `${item.code} (${item.munsellText}) P${item.page}`;
+
+      const colorDiv = document.createElement('div');
+      colorDiv.className = 'jpma-color';
+      colorDiv.style.backgroundColor = item.hex;
+
+      const codeDiv = document.createElement('div');
+      codeDiv.className = 'jpma-code';
+      codeDiv.textContent = item.code;
+
+      btn.appendChild(colorDiv);
+      btn.appendChild(codeDiv);
+      btn.addEventListener('click', () => selectJpmaColor(item));
+      frag.appendChild(btn);
+    });
+
+    jpmaGrid.innerHTML = '';
+    jpmaGrid.appendChild(frag);
+  }
+
+  function highlightSelectedSwatch() {
+    const prev = jpmaGrid.querySelector('.jpma-swatch.selected');
+    if (prev) prev.classList.remove('selected');
+    if (selectedJpmaCode) {
+      const next = jpmaGrid.querySelector(`.jpma-swatch[data-code="${selectedJpmaCode}"]`);
+      if (next) next.classList.add('selected');
     }
   }
 
+  // === イベント登録 ===
   colorPicker.addEventListener('input', (e) => {
     const rgb = hexToRgb(e.target.value);
     if (rgb) updateUI(rgb.r, rgb.g, rgb.b, 'picker');
@@ -321,10 +1179,16 @@
     if (rgb) updateUI(rgb.r, rgb.g, rgb.b, 'hex');
   });
 
-  [rInput, gInput, bInput].forEach(el => {
+  [rInput, gInput, bInput].forEach((el) => {
     el.addEventListener('input', () => {
       if (rInput.value === '' || gInput.value === '' || bInput.value === '') return;
-      updateUI(Number(rInput.value), Number(gInput.value), Number(bInput.value), 'rgb');
+      updateUI(Number(rInput.value), Number(gInput.value), Number(bInput.value), 'rgb-input');
+    });
+  });
+
+  [rSlider, gSlider, bSlider].forEach((el) => {
+    el.addEventListener('input', () => {
+      updateUI(Number(rSlider.value), Number(gSlider.value), Number(bSlider.value), 'rgb-slider');
     });
   });
 
@@ -339,16 +1203,13 @@
     updateUI(rgb.r, rgb.g, rgb.b, 'munsell');
   }
 
-  [mHueNum, mHueLetter, mVal, mChr].forEach(el => {
+  [mHueNum, mHueLetter, mVal, mChr].forEach((el) => {
     el.addEventListener('input', handleMunsellParts);
     el.addEventListener('change', handleMunsellParts);
   });
 
   mTextInput.addEventListener('input', (e) => {
-    // 全角スペースを半角にし、前後空白除去＆大文字化
-    const txt = e.target.value.replace(/ /g, ' ').trim().toUpperCase();
-    
-    // 無彩色 (例: N5, N 5.5)
+    const txt = e.target.value.replace(/\u3000/g, ' ').trim().toUpperCase();
     const nMatch = txt.match(/^N\s*(\d+(?:\.\d+)?)$/);
     if (nMatch) {
       const val = parseFloat(nMatch[1]);
@@ -360,7 +1221,6 @@
       return;
     }
 
-    // 有彩色 (例: 5R 4/14, 5R4/14, 2.5YR 6.5/8)
     const cMatch = txt.match(/^(\d+(?:\.\d+)?)\s*(R|YR|Y|GY|G|BG|B|PB|P|RP)\s*(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
     if (cMatch) {
       const num = parseFloat(cMatch[1]);
@@ -376,6 +1236,92 @@
     }
   });
 
+  // === iPhone用 上下増減ステッパーボタン（長押し連続増減対応） ===
+  function applyStep(btn) {
+    const target = document.getElementById(btn.dataset.target);
+    const step = parseFloat(btn.dataset.step);
+    const min = target.min !== '' ? parseFloat(target.min) : -Infinity;
+    const max = target.max !== '' ? parseFloat(target.max) : Infinity;
+    const current = parseFloat(target.value) || 0;
+    const next = clamp(Math.round((current + step) * 10) / 10, min, max);
+    if (next === current) return;
+    target.value = next;
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  document.querySelectorAll('.step-btn').forEach((btn) => {
+    let holdTimer = null;
+    let repeatInterval = null;
+    let pointerActive = false;
+
+    const stopHold = () => {
+      pointerActive = false;
+      clearTimeout(holdTimer);
+      clearInterval(repeatInterval);
+    };
+
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      pointerActive = true;
+      applyStep(btn);
+      holdTimer = setTimeout(() => {
+        if (!pointerActive) return;
+        repeatInterval = setInterval(() => applyStep(btn), 75);
+      }, 360);
+    });
+
+    btn.addEventListener('pointerup', stopHold);
+    btn.addEventListener('pointercancel', stopHold);
+    btn.addEventListener('pointerleave', stopHold);
+  });
+
+  applyNearestBtn.addEventListener('click', () => {
+    if (nearestJpmaItem) selectJpmaColor(nearestJpmaItem);
+  });
+
+  jpmaSearch.addEventListener('input', renderJpmaGrid);
+  jpmaPageFilter.addEventListener('change', renderJpmaGrid);
+  jpmaHueFilter.addEventListener('change', renderJpmaGrid);
+
+  // === 全画面プレビュー（色のみ表示：プレビュー面タップ or 控えめボタン） ===
+  function openFullscreen() {
+    fullscreenOverlay.style.backgroundColor = currentHex;
+    fullscreenOverlay.classList.add('active');
+    if (fullscreenOverlay.requestFullscreen) {
+      fullscreenOverlay.requestFullscreen().catch(() => {});
+    }
+  }
+
+  function closeFullscreen() {
+    fullscreenOverlay.classList.remove('active');
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  previewBox.addEventListener('click', openFullscreen);
+  previewBox.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openFullscreen();
+    }
+  });
+  fullscreenBtn.addEventListener('click', openFullscreen);
+  fullscreenOverlay.addEventListener('click', closeFullscreen);
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      fullscreenOverlay.classList.remove('active');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fullscreenOverlay.classList.contains('active')) {
+      closeFullscreen();
+    }
+  });
+
+  // 初期描画
+  renderJpmaGrid();
   updateUI(59, 130, 246, 'init');
 </script>
 </body>
